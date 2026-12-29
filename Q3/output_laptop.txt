@@ -1,0 +1,55 @@
+Ubuntu 26.04 LTS, Linux 6.18.33.2-microsoft-standard-WSL2, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 12 processors, 29-12-2026 20:51
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o sum sum.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o counter counter.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o tiles tiles.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o shared shared.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o create create.c -lm -lrt
+$ ./sum
+total = 500500 (expected 500500)
+$ ./sum_race
+ 1386884   1607061   1726400   1373072   1257954
+ 1224138   1336424   1174049    966832   1467235
+ 1341304   1364718   1162724   1195491   1183240
+ 1389397    769079   1073259   1568548   1337112
+correct runs: 0 of 20, smallest 769079, largest 1726400, expected 4000000
+$ ./sum_race_O2 | tail -1
+correct runs: 0 of 20, smallest 1000000, largest 1000000, expected 4000000
+$ ./counter
+2 threads  no protection             1010353 of  2000000  lost  49.5 %      1.8 ms
+2 threads  mutex                     2000000 of  2000000  lost   0.0 %     86.4 ms
+2 threads  atomic_fetch_add          2000000 of  2000000  lost   0.0 %     18.6 ms
+2 threads  own counter, added once   2000000 of  2000000  lost   0.0 %      0.3 ms
+4 threads  no protection             1105240 of  4000000  lost  72.4 %      1.9 ms
+4 threads  mutex                     4000000 of  4000000  lost   0.0 %    166.3 ms
+4 threads  atomic_fetch_add          4000000 of  4000000  lost   0.0 %     47.4 ms
+4 threads  own counter, added once   4000000 of  4000000  lost   0.0 %      0.6 ms
+8 threads  no protection             2210554 of  8000000  lost  72.4 %      4.5 ms
+8 threads  mutex                     8000000 of  8000000  lost   0.0 %    355.4 ms
+8 threads  atomic_fetch_add          8000000 of  8000000  lost   0.0 %    118.7 ms
+8 threads  own counter, added once   8000000 of  8000000  lost   0.0 %      0.6 ms
+$ ./create
+  0 MB in use: thread   38.2 us, process   114.7 us, ratio 3.0
+200 MB in use: thread   38.7 us, process  2357.5 us, ratio 60.9
+$ ./shared | cut -c1-150
+main      pid 18465 tid 18465  global 0x5efc9d751010  heap 0x5efcc8f75010  own: stack 0x7ffd01e97974  errno 0x72cb4cdef6e8  TLS 0x72cb4cdef73c
+thread 1  pid 18465 tid 18467  global 0x5efc9d751010  heap 0x5efcc8f75010  own: stack 0x72cb4c9fee54  errno 0x72cb4c9ff668  TLS 0x72cb4c9ff6bc
+thread 2  pid 18465 tid 18468  global 0x5efc9d751010  heap 0x5efcc8f75010  own: stack 0x72cb4c1fde54  errno 0x72cb4c1fe668  TLS 0x72cb4c1fe6bc
+after two threads : global 3, heap 3, TLS of main 1
+after one fork()  : global 3, heap 3 (the child changed only its copy)
+thread library    : NPTL 2.43, every thread has its own tid in the kernel = one-to-one model
+$ nproc
+12
+$ ./tiles
+processors 12, one tile 19.7 ms
+threads      time ms   speed-up   efficiency   CPU time ms
+      1         5103       1.00        100 %          5097
+      2         2533       2.01        101 %          5048
+      4         1296       3.94         98 %          5158
+      8          672       7.60         95 %          5291
+     16          476      10.72         67 %          5475
+    256          472      10.81          4 %          5175  (one per tile)
+check 414.235
+$ ./tiles fork
+processors 12, one tile 18.6 ms
+12 processes, results through a pipe             453 ms, check 414.235
+12 processes, results through shared memory      477 ms, check 414.235
