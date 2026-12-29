@@ -1,0 +1,56 @@
+Ubuntu 26.04 LTS, Linux 6.18.33.2-microsoft-standard-WSL2, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 12 processors, 29-12-2026 20:52
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o carpark carpark.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o carpark_test carpark_test.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o peterson peterson.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o spin spin.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o board board.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o philosophers philosophers.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o monitor monitor.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o locks locks.c -lm -lrt
+$ ./carpark
+cars served: 8, limit respected: yes
+$ for i in $(seq 100); do ./carpark; done | sort | uniq -c
+    100 cars served: 8, limit respected: yes
+$ ./carpark_test 8 3 20 full
+full      8 cars, 3 bays,  20 runs: largest number inside  3, limit broken in   0 runs, served wrong in   0 runs, inside not 0 at the end in   0 runs
+$ ./carpark_test 40 3 20 full
+full     40 cars, 3 bays,  20 runs: largest number inside  3, limit broken in   0 runs, served wrong in   0 runs, inside not 0 at the end in   0 runs
+$ ./carpark_test 8 3 100 nosem
+nosem     8 cars, 3 bays, 100 runs: largest number inside  8, limit broken in 100 runs, served wrong in   0 runs, inside not 0 at the end in   0 runs
+$ ./carpark_test 40 3 20 nosem
+nosem    40 cars, 3 bays,  20 runs: largest number inside 40, limit broken in  20 runs, served wrong in   0 runs, inside not 0 at the end in   0 runs
+$ ./carpark_test 8 3 20 nomutex
+nomutex   8 cars, 3 bays,  20 runs: largest number inside 55, limit broken in  20 runs, served wrong in  20 runs, inside not 0 at the end in  20 runs
+$ ./peterson
+no barrier:     wrong result in 10 of 10 runs,  1565 of 60000000 additions lost
+with barrier:   wrong result in  0 of 10 runs,     0 of 60000000 additions lost
+$ ./spin
+short section  test-and-set      4 threads:    68.5 ms, processor time   232.7 ms, counter correct
+short section  compare-and-swap  4 threads:    66.8 ms, processor time   222.6 ms, counter correct
+short section  mutex             4 threads:    61.0 ms, processor time   179.7 ms, counter correct
+long section   test-and-set      4 threads:   221.4 ms, processor time   599.8 ms, counter correct
+long section   compare-and-swap  4 threads:   233.3 ms, processor time   590.4 ms, counter correct
+long section   mutex             4 threads:   236.1 ms, processor time     9.0 ms, counter correct
+$ ./board
+one mutex for readers and writer reads   2482, updates    1, wrong readings 0, readers at the same time 1
+readers-writers (semaphores)     reads  29814, updates  229, wrong readings 0, readers at the same time 15
+$ ./philosophers bad
+left fork first:                0 of 1000 meals: DEADLOCK, everyone holds one fork
+$ ./philosophers good
+smaller fork number first:   1000 of 1000 meals: all finished
+$ ./monitor
+method              threads  ns per entry  largest inside   wake-ups  without a free bay
+semaphore                 1            34               -          -                   -
+semaphore                 4            95               -          -                   -
+semaphore                16           189               -          -                   -
+monitor, signal           1            46               1          0                   0
+monitor, signal           4          1969               3      16251                 217
+monitor, signal          16         16005               3     125352               17216
+monitor, broadcast        1            41               1          0                   0
+monitor, broadcast        4           160               3       1204                 172
+monitor, broadcast       16          1490               3      23156               13408
+$ ./locks
+million cars per second        1 thread   4 threads  16 threads   free places at the end
+one lock for the whole park        33.13        7.83        3.83   400 of 400
+one lock per level                 30.50       11.82       10.16   400 of 400
+atomic counter                     51.39       57.43       54.83   400 of 400
