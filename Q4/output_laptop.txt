@@ -1,0 +1,38 @@
+Ubuntu 26.04 LTS, Linux 6.18.33.2-microsoft-standard-WSL2, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 12 processors, 29-12-2026 20:52
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o orders orders.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o orders_noclose orders_noclose.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o pipeline pipeline.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o sigpipe sigpipe.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o mq_demo mq_demo.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o transfer transfer.c -lm -lrt
+$ ./orders
+kitchen display: ORDER 101: 2 PIZZA, 1 SALAD
+$ timeout 5 ./orders_noclose; echo exit code $?   \# 124 = still waiting after 5 s
+exit code 124 # 124 = still waiting after 5 s
+$ ./pipeline pipe
+pipe        100000 orders sent, 100000 received correctly,      0 lost or damaged,    26.6 ms,  0.27 us per order
+$ ./pipeline shm
+shm         100000 orders sent, 100000 received correctly,      0 lost or damaged,   145.3 ms,  1.45 us per order
+$ ./pipeline mq
+mq          100000 orders sent, 100000 received correctly,      0 lost or damaged,   119.5 ms,  1.20 us per order
+$ ./pipeline shm-nosync
+shm-nosync  100000 orders sent,  34318 received correctly,  65682 lost or damaged,     8.5 ms,  0.08 us per order
+$ ./sigpipe
+SIGPIPE normal  : the writer is ended by signal 13 (Broken pipe)
+SIGPIPE ignored : write returns -1, errno EPIPE (Broken pipe)
+$ ./mq_demo
+pipe         : one read gives "order 1: 1 pizzaorder 2: 1 teaCANCEL order 1"
+message queue: receive 1 gives "CANCEL order 1", priority 9
+message queue: receive 2 gives "order 1: 1 pizza", priority 1
+message queue: receive 3 gives "order 2: 1 tea", priority 1
+full queue   : message 11 is refused (Resource temporarily unavailable)
+200 bytes in a queue for 128 bytes: Message too long
+limits of this system:
+  /proc/sys/fs/mqueue/msg_max        10
+  /proc/sys/fs/mqueue/msgsize_max    8192
+  /proc/sys/fs/mqueue/queues_max     256
+$ ./transfer
+method             1 MB ms   10 MB ms   100 MB ms   MB per second (100 MB)
+pipe                  0.78       3.82        35.8            2793
+shared memory         0.20       0.64         4.6           21693
+message queue         0.28       1.95        19.7            5066
