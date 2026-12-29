@@ -1,0 +1,72 @@
+Ubuntu 26.04 LTS, Linux 6.18.33.2-microsoft-standard-WSL2, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 12 processors, 30-12-2026 02:26
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o fork50 fork50.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o limit limit.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o switch_cost switch_cost.c -lm -lrt
+gcc -std=gnu11 -Wall -Wextra -O2 -pthread -o dispatch dispatch.c -lm -lrt
+$ bash observe.sh 30 60
+== 1. children alive (each sleeps 30 s), parent waits
+    PID    PPID STAT CMD
+    461     459 S+   ./fork50 30
+    462     459 S+   ./fork50 30
+    463     459 S+   ./fork50 30
+    464     459 S+   ./fork50 30
+... 50 children
+/proc/461/status:
+Name:	fork50
+State:	S (sleeping)
+PPid:	459
+VmSize:	    2636 kB
+VmRSS:	     420 kB
+Threads:	1
+voluntary_ctxt_switches:	1
+parent 459: 50 children created
+collected 50 children, sum of the exit numbers 1275 (expected 1275)
+
+== 2. parent does not call wait() for 60 s
+    PID    PPID STAT CMD
+    530     528 Z+   [fork50] <defunct>
+    531     528 Z+   [fork50] <defunct>
+    532     528 Z+   [fork50] <defunct>
+    533     528 Z+   [fork50] <defunct>
+zombies: 50 of 50
+/proc/530/status:
+Name:	fork50
+State:	Z (zombie)
+PPid:	528
+(no VmSize and VmRSS: the memory is already free)
+parent 528: 50 children created
+collected 50 children, sum of the exit numbers 1275 (expected 1275)
+zombies now: 0
+$ ulimit -u
+31095
+$ ./limit
+limit of this user (ulimit -u): 31095 processes and threads
+limit set to 300: fork() number 260 fails with EAGAIN (Resource temporarily unavailable)
+$ ./switch_cost
+write + read on a pipe, no switch :    253 ns
+switch between two processes      :    873 ns (with the pipe calls)
+switch between two threads        :    836 ns (with the pipe calls)
+switch between two coroutines     :    142 ns
+5,000 processes, 2 switches each: 8.7 ms of processor time
+$ ./dispatch process 5000 64
+process    5000 requests:  5000 answered in     478 ms, slowest    102 ms, extra memory 344312 KB =  68.9 KB per request
+$ ./dispatch thread 5000 64
+thread     5000 requests:  5000 answered in     311 ms, slowest    111 ms, extra memory 161680 KB =  32.3 KB per request
+$ ./dispatch pool 5000 64
+pool       5000 requests:  5000 answered in    7943 ms, slowest    102 ms, extra memory   9660 KB =   1.9 KB per request
+$ ./dispatch event 5000 64
+event      5000 requests:  5000 answered in     610 ms, slowest    598 ms, extra memory   5128 KB =   1.0 KB per request
+$ ./dispatch eventpool 5000 64
+eventpool  5000 requests:  5000 answered in     154 ms, slowest    151 ms, extra memory   6476 KB =   1.3 KB per request
+$ ./dispatch crash
+process   one request crashes: 199 of 200 answered, 1 lost
+thread    one request crashes:  99 of 200 answered, 101 lost
+pool      one request crashes: 199 of 200 answered, 1 lost
+event     one request crashes: 100 of 200 answered, 100 lost
+eventpool one request crashes: 191 of 200 answered, 9 lost
+$ ./dispatch slow
+process   one request needs 500 ms: 200 answered,   1 of them later than 300 ms
+thread    one request needs 500 ms: 200 answered,   1 of them later than 300 ms
+pool      one request needs 500 ms: 200 answered,   1 of them later than 300 ms
+event     one request needs 500 ms: 200 answered, 200 of them later than 300 ms
+eventpool one request needs 500 ms: 200 answered,  17 of them later than 300 ms
