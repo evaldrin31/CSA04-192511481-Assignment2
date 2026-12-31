@@ -22,6 +22,8 @@ Processes, scheduling, threads, IPC, synchronisation and deadlocks.
 | Q5 | Car park with a semaphore | `carpark.c` (TODO 1) | the limit was respected in 100 of 100 runs |
 | Q6 | Deadlock detection | `detect.c` (TODO 1) | state 1: no deadlock, state 2: P1 P2 P3 P4 |
 
+`Q2/classwork.c` solves the four scheduling problems of the class (FCFS, SJF, SRTF). The results are the same as in my notes.
+
 ## How to run
 
     bash run_laptop.sh        # compiles and runs all tasks

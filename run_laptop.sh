@@ -16,7 +16,8 @@ for t in $T; do case $t in
    page "Q1: processes and zombies"; run bash observe.sh 30 60; snap q1a
    page "Q1: limits, cost of a switch, five ways to handle 5,000 requests"; run ulimit -u; run ./limit; run ./switch_cost
    for m in process thread pool event eventpool; do run ./dispatch $m 5000 64; done; run ./dispatch crash; run ./dispatch slow; snap q1b;;
-2) q Q2; build srtf srtf_phone schedule ageing realtime decision
+2) q Q2; build srtf srtf_phone schedule ageing realtime decision classwork
+   page "Q2: the problems of the class"; run ./classwork; snap classwork
    page "Q2: SRTF, completed program"; run ./srtf; run ./srtf_phone; run ./schedule quantum; run ./ageing; run ./decision; snap q2a
    page "Q2: all algorithms for the phone jobs"; run "./schedule | head -32"; snap q2b
    page "Q2: all algorithms for the phone jobs"; run "./schedule | tail -34"; snap q2c

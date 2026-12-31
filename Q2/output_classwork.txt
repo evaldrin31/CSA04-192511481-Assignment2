@@ -1,0 +1,31 @@
+Ubuntu 26.04 LTS, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 31-12-2026 10:40
+$ ./classwork
+Problem 1, FCFS
+  Gantt: 0 [P3] 2 [idle] 3 [P1] 7 [P5] 10 [P2] 13 [P4] 14
+  CT / TAT / WT:  P1 7/4/0  P2 13/8/5  P3 2/2/0  P4 14/9/8  P5 10/6/3
+  average TAT 5.80, average WT 3.20
+
+Problem 2, SJF non-preemptive
+  Gantt: 0 [P4] 6 [P1] 7 [P3] 9 [P5] 12 [P2] 16
+  CT / TAT / WT:  P1 7/4/3  P2 16/15/11  P3 9/5/3  P4 6/6/0  P5 12/10/7
+  average TAT 8.00, average WT 4.80
+
+Problem 2, SJF preemptive (SRTF)
+  Gantt: 0 [P4] 1 [P2] 3 [P1] 4 [P2] 6 [P3] 8 [P5] 11 [P4] 16
+  CT / TAT / WT:  P1 4/1/0  P2 6/5/1  P3 8/4/2  P4 16/16/10  P5 11/9/6
+  average TAT 7.00, average WT 3.80
+
+Problem 3, SJF non-preemptive
+  Gantt: 0 [P1] 8 [P2] 12 [P4] 17 [P3] 26
+  CT / TAT / WT:  P1 8/8/0  P2 12/11/7  P3 26/24/15  P4 17/14/9
+  average TAT 14.25, average WT 7.75
+
+Problem 3, SJF preemptive (SRTF)
+  Gantt: 0 [P1] 1 [P2] 5 [P4] 10 [P1] 17 [P3] 26
+  CT / TAT / WT:  P1 17/17/9  P2 5/4/0  P3 26/24/15  P4 10/7/2
+  average TAT 13.00, average WT 6.50
+
+Problem 4, SJF preemptive (SRTF)
+  Gantt: 0 [P2] 4 [P1] 5 [P4] 7 [P1] 13 [P3] 23
+  CT / TAT / WT:  P1 13/13/6  P2 4/4/0  P3 23/21/11  P4 7/2/0
+  average TAT 10.00, average WT 4.25
